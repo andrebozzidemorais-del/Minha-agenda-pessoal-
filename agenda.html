@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Agenda Pessoal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            font-size: 16px;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #0056b3;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        h2 {
+            color: #007bff;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        .section {
+            margin-bottom: 30px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 20px;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        .section-header h2 {
+            color: #007bff;
+            margin: 0;
+            border-bottom: none;
+        }
+        .subsection {
+            margin-top: 20px;
+        }
+        .subsection-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        .subsection-header h3 {
+            color: #555;
+            margin: 0;
+            border-bottom: none;
+            font-size: 1.25em;
+        }
+        .subsection-header.subject-alert h3 {
+            color: #dc3545;
+        }
+        .task-list {
+            list-style-type: none;
+            padding: 0;
+        }
+        .task-item {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+        }
+        .task-item.completed {
+            text-decoration: line-through;
+            color: #888;
+        }
+        .task-item textarea,
+        .task-item input[type="text"] {
+            font-family: inherit;
+            font-size: 1em;
+            box-sizing: border-box;
+            resize: none;
+            overflow: hidden;
+        }
+        .task-item textarea::placeholder,
+        .task-item input::placeholder {
+            font-family: 'Lato', sans-serif;
+            color: #aaa;
+            font-size: 1em;
+        }
+        .task-item textarea {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-right: 10px;
+            line-height: 1em;
+            height: 26px;
+        }
+        .task-item .date-input {
+            width: 160px;
+            text-align: right;
+            border: 1px solid #ccc;
+            padding: 8px;
+            border-radius: 4px;
+        }
+        .date-bold {
+            font-weight: bold;
+            color: #d9534f;
+            margin-left: 10px;
+        }
+        .add-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .add-btn:hover {
+            background-color: #218838;
+        }
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .delete-btn:hover {
+            background-color: #c82333;
+        }
+        #provas-trabalhos-section .section-header h2 {
+            font-size: 2em;
+        }
+        .task-item.upcoming-deadline {
+            background-color: #fcebeb;
+            border-left: 5px solid #dc3545;
+            padding-left: 5px;
+        }
+        .task-card {
+            background-color: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        #history-buttons {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 5px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: #fff;
+            padding: 10px 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        #history-buttons button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        #history-buttons button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .task-item input[type="checkbox"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-color: #fff;
+            margin: 0 8px 0 0;
+            font: inherit;
+            color: currentColor;
+            width: 1.15em;
+            height: 1.15em;
+            border: 0.15em solid currentColor;
+            border-radius: 0.15em;
+            transform: translateY(-0.075em);
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+            border-color: #999;
+        }
+        .task-item input[type="checkbox"]::before {
+            content: "";
+            width: 0.65em;
+            height: 0.65em;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            box-shadow: inset 1em 1em #fff;
+            transform-origin: bottom left;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+        .task-item input[type="checkbox"]:checked {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+        .task-item input[type="checkbox"]:checked::before {
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Minha Agenda Pessoal</h1>
+        <div id="history-buttons" style="position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; background: #fff; padding: 10px 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+            <div class="left-buttons">
+                <button id="undo-btn" class="add-btn" disabled>Voltar</button>
+                <button id="redo-btn" class="add-btn" disabled>Refazer</button>
+            </div>
+            <button id="save-btn" class="add-btn">Salvar</button>
+        </div>
+
+        <div style="padding-top: 60px;">
+            <div class="section">
+                <div class="section-header">
+                    <h2>Laboratório</h2>
+                    <button class="add-btn" onclick="addNewTask('lab-list')">Adicionar</button>
+                </div>
+                <ul class="task-list" id="lab-list"></ul>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h2>Estudos</h2>
+                    <button class="add-btn" onclick="addNewTask('estudos-list')">Adicionar</button>
+                </div>
+                <ul class="task-list" id="estudos-list"></ul>
+                <div class="subsection">
+                    <div class="subsection-header">
+                        <h3>Diversos</h3>
+                        <button class="add-btn" onclick="addNewTask('diversos-list')">Adicionar</button>
+                    </div>
+                    <ul class="task-list" id="diversos-list"></ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h2>Pessoal</h2>
+                    <button class="add-btn" onclick="addNewTask('pessoal-list')">Adicionar</button>
+                </div>
+                <ul class="task-list" id="pessoal-list"></ul>
+            </div>
+
+            <div class="section" id="provas-trabalhos-section">
+                <div class="section-header">
+                    <h2>Provas e Trabalhos</h2>
+                    <button id="add-subject-btn" class="add-btn" onclick="addNewSubject()">Adicionar Matéria</button>
+                </div>
+                
+                <div class="task-card" id="teoria-controle-card">
+                    <div class="subsection-header">
+                        <h3 contenteditable="true" onblur="saveState()">Teoria de Controle</h3>
+                        <div>
+                            <button class="add-btn" onclick="addNewTask('teoria-controle-list')">Adicionar</button>
+                            <button class="delete-btn" onclick="if(confirm('Tem certeza que deseja deletar a matéria Teoria de Controle?')) { this.closest('.task-card').remove(); saveState(); }">Deletar Matéria</button>
+                        </div>
+                    </div>
+                    <ul class="task-list" id="teoria-controle-list"></ul>
+                </div>
+
+                <div class="task-card" id="organizacao-industrial-card">
+                    <div class="subsection-header">
+                        <h3 contenteditable="true" onblur="saveState()">Organização Industrial</h3>
+                        <div>
+                            <button class="add-btn" onclick="addNewTask('organizacao-industrial-list')">Adicionar</button>
+                            <button class="delete-btn" onclick="if(confirm('Tem certeza que deseja deletar a matéria Organização Industrial?')) { this.closest('.task-card').remove(); saveState(); }">Deletar Matéria</button>
+                        </div>
+                    </div>
+                    <ul class="task-list" id="organizacao-industrial-list"></ul>
+                </div>
+
+                <div class="task-card" id="elementos-maquinas-card">
+                    <div class="subsection-header">
+                        <h3 contenteditable="true" onblur="saveState()">Elementos de Máquinas I</h3>
+                        <div>
+                            <button class="add-btn" onclick="addNewTask('elementos-maquinas-list')">Adicionar</button>
+                            <button class="delete-btn" onclick="if(confirm('Tem certeza que deseja deletar a matéria Elementos de Máquinas I?')) { this.closest('.task-card').remove(); saveState(); }">Deletar Matéria</button>
+                        </div>
+                    </div>
+                    <ul class="task-list" id="elementos-maquinas-list"></ul>
+                </div>
+
+                <div class="task-card" id="sistemas-fluidomecanicos-card">
+                    <div class="subsection-header">
+                        <h3 contenteditable="true" onblur="saveState()">Sistemas Fluidomecânicos</h3>
+                        <div>
+                            <button class="add-btn" onclick="addNewTask('sistemas-fluidomecanicos-list')">Adicionar</button>
+                            <button class="delete-btn" onclick="if(confirm('Tem certeza que deseja deletar a matéria Sistemas Fluidomecânicos?')) { this.closest('.task-card').remove(); saveState(); }">Deletar Matéria</button>
+                        </div>
+                    </div>
+                    <ul class="task-list" id="sistemas-fluidomecanicos-list"></ul>
+                </div>
+                
+                <div class="task-card" id="economia-engenharia-card">
+                    <div class="subsection-header">
+                        <h3 contenteditable="true" onblur="saveState()">Economia para Engenharia</h3>
+                        <div>
+                            <button class="add-btn" onclick="addNewTask('economia-engenharia-list')">Adicionar</button>
+                            <button class="delete-btn" onclick="if(confirm('Tem certeza que deseja deletar a matéria Economia para Engenharia?')) { this.closest('.task-card').remove(); saveState(); }">Deletar Matéria</button>
+                        </div>
+                    </div>
+                    <ul class="task-list" id="economia-engenharia-list"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const initialTasks = {
+            'lab-list': [{ text: '', date: '', completed: false }],
+            'estudos-list': [{ text: '', date: '', completed: false }],
+            'diversos-list': [{ text: '', date: '', completed: false }],
+            'pessoal-list': [{ text: '', date: '', completed: false }],
+            'teoria-controle-list': {
+                subjectTitle: 'Teoria de Controle',
+                tasks: [
+                    { text: 'Primeira Prova', date: '17/set', completed: false },
+                    { text: 'Segunda Prova', date: '22/out', completed: false },
+                    { text: 'Terceira Prova', date: '26/nov', completed: false },
+                    { text: 'Trabalho', date: '(Data a definir)', completed: false }
+                ]
+            },
+            'organizacao-industrial-list': {
+                subjectTitle: 'Organização Industrial',
+                tasks: [
+                    { text: 'Avaliação Individual 2', date: '30/set', completed: false },
+                    { text: 'Avaliação Individual 3', date: '21/out', completed: false },
+                    { text: 'Entrega do Trabalho em Grupo', date: '04/nov', completed: false },
+                    { text: 'Avaliação Individual 1', date: '(Data a definir)', completed: false }
+                ]
+            },
+            'elementos-maquinas-list': {
+                subjectTitle: 'Elementos de Máquinas I',
+                tasks: [
+                    { text: '1ª entrega parcial do trabalho', date: '04/09/25', completed: false },
+                    { text: '1ª Prova', date: '23/09/25', completed: false },
+                    { text: '2ª entrega parcial do trabalho', date: '07/10/25', completed: false },
+                    { text: '2ª Prova', date: '30/10/25', completed: false },
+                    { text: 'Entrega final do trabalho', date: '25/11/25', completed: false },
+                    { text: '3ª Prova', date: '02/12/25', completed: false },
+                    { text: 'EXAME ESPECIAL', date: '09/12/25', completed: false }
+                ]
+            },
+            'sistemas-fluidomecanicos-list': {
+                subjectTitle: 'Sistemas Fluidomecânicos',
+                tasks: [
+                    { text: 'Entrega das Etapas 1, 2 e 3 do Projeto', date: '08/set', completed: false },
+                    { text: 'PROVA 1', date: '29/set', completed: false },
+                    { text: 'Entrega das Etapas 4 e 5 do Projeto', date: '06/out', completed: false },
+                    { text: 'Entrega das Etapas 6, 7 e 8 do Projeto', date: '03/nov', completed: false },
+                    { text: 'PROVA 2', date: '17/nov', completed: false },
+                    { text: 'PROVA REPOSITIVA', date: '24/nov', completed: false },
+                    { text: 'EXAME ESPECIAL', date: '01/dez', completed: false }
+                ]
+            },
+            'economia-engenharia-list': {
+                subjectTitle: 'Economia para Engenharia',
+                tasks: [
+                    { text: 'Avaliação 1', date: '25/set', completed: false },
+                    { text: 'Avaliação 2', date: '27/nov', completed: false },
+                    { text: 'Trabalho 1', date: '(Data a definir)', completed: false },
+                    { text: 'Trabalho 2', date: '(Data a definir)', completed: false }
+                ]
+            }
+        };
+
+        let undoStack = [];
+        let redoStack = [];
+
+        function createNewTaskElement(listId, text = '', date = '', completed = false) {
+            const newItem = document.createElement('li');
+            newItem.className = 'task-item';
+            if (completed) {
+                newItem.classList.add('completed');
+            }
+
+            const textareaContent = `<textarea rows="1" placeholder="Adicionar tarefa..." onkeyup="handleInput(event)" onchange="saveState()">${text}</textarea>`;
+            const inputContent = `<input type="text" class="date-input" placeholder="DD/MM, DD/MMM ou DD/MM/AA" onchange="saveState()" value="${date}">`;
+            const checkboxContent = `<input type="checkbox" onchange="toggleCompleted(this)" ${completed ? 'checked' : ''}>`;
+            const deleteButton = `<button class="delete-btn" onclick="this.parentElement.remove(); saveState();">Deletar</button>`;
+
+            newItem.innerHTML = `${checkboxContent} ${textareaContent} ${inputContent} ${deleteButton}`;
+            return newItem;
+        }
+
+        function addNewTask(listId) {
+            const list = document.getElementById(listId);
+            const newItem = createNewTaskElement(listId);
+            list.appendChild(newItem);
+            
+            const newTextarea = newItem.querySelector('textarea');
+            if (newTextarea) {
+                newTextarea.focus();
+            }
+            saveState();
+        }
+
+        function addNewSubject() {
+            const container = document.getElementById('provas-trabalhos-section');
+            const newSubjectId = 'materia-' + Date.now();
+            const newCard = document.createElement('div');
+            newCard.className = 'task-card';
+            newCard.id = newSubjectId + '-card';
+            newCard.innerHTML = `
+                <div class="subsection-header">
+                    <h3 contenteditable="true" onblur="saveState()">Nova Matéria</h3>
+                    <div>
+                        <button class="add-btn" onclick="addNewTask('${newSubjectId}-list')">Adicionar</button>
+                        <button class="delete-btn" onclick="if(confirm('Tem certeza que deseja deletar a matéria Nova Matéria?')) { this.closest('.task-card').remove(); saveState(); }">Deletar Matéria</button>
+                    </div>
+                </div>
+                <ul class="task-list" id="${newSubjectId}-list"></ul>
+            `;
+            container.appendChild(newCard);
+            saveState();
+            
+            newCard.querySelector('h3').focus();
+        }
+
+        function handleInput(event) {
+            const textarea = event.target;
+            textarea.style.height = 'auto';
+            textarea.style.height = textarea.scrollHeight + 'px';
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+            }
+            saveState();
+        }
+        
+        function toggleCompleted(checkbox) {
+            checkbox.parentElement.classList.toggle('completed');
+            saveState();
+        }
+
+        function getAgendaState() {
+            const agendaData = {};
+            // Itens de outras seções
+            document.querySelectorAll('#lab-list, #estudos-list, #diversos-list, #pessoal-list').forEach(list => {
+                const listId = list.id;
+                const tasks = [];
+                list.querySelectorAll('.task-item').forEach(item => {
+                    const text = item.querySelector('textarea')?.value || '';
+                    const date = item.querySelector('.date-input')?.value || '';
+                    const completed = item.classList.contains('completed');
+                    tasks.push({ text, date, completed });
+                });
+                agendaData[listId] = tasks;
+            });
+
+            // Itens da seção de provas e trabalhos
+            document.querySelectorAll('.task-card').forEach(card => {
+                const list = card.querySelector('.task-list');
+                const listId = list.id;
+                const subjectTitle = card.querySelector('h3')?.textContent || '';
+                const tasks = [];
+                
+                card.querySelectorAll('.task-item').forEach(item => {
+                    const text = item.querySelector('textarea')?.value || '';
+                    const date = item.querySelector('.date-input')?.value || '';
+                    const completed = item.classList.contains('completed');
+                    tasks.push({ text, date, completed });
+                });
+                
+                agendaData[listId] = { subjectTitle, tasks };
+            });
+
+            return JSON.stringify(agendaData);
+        }
+
+        function saveState() {
+            const currentState = getAgendaState();
+            if (undoStack.length === 0 || undoStack[undoStack.length - 1] !== currentState) {
+                undoStack.push(currentState);
+                redoStack = []; // Limpa o redoStack quando uma nova ação é feita
+                localStorage.setItem('agendaHistory', JSON.stringify(undoStack));
+                updateHistoryButtons();
+            }
+        }
+        
+        function loadState(stateJSON) {
+            const data = JSON.parse(stateJSON);
+            
+            // Remove o conteúdo existente para recriar as seções de provas e trabalhos
+            document.querySelectorAll('#provas-trabalhos-section .task-card').forEach(card => card.remove());
+            
+            // Reconstroi os cards de matérias dinamicamente a partir dos dados
+            const subjectContainer = document.getElementById('provas-trabalhos-section');
+            const simpleLists = ['lab-list', 'estudos-list', 'diversos-list', 'pessoal-list'];
+            
+            for (const listId in data) {
+                if (!simpleLists.includes(listId)) {
+                    const subjectCardId = listId.replace('-list', '-card');
+                    
+                    const newCard = document.createElement('div');
+                    newCard.className = 'task-card';
+                    newCard.id = subjectCardId;
+                    
+                    const subjectTitle = data[listId].subjectTitle || 'Nova Matéria';
+                    const tasksList = data[listId].tasks || [];
+
+                    newCard.innerHTML = `
+                        <div class="subsection-header">
+                            <h3 contenteditable="true" onblur="saveState()">${subjectTitle}</h3>
+                            <div>
+                                <button class="add-btn" onclick="addNewTask('${listId}')">Adicionar</button>
+                                <button class="delete-btn" onclick="if(confirm('Tem certeza que deseja deletar a matéria ${subjectTitle}?')) { this.closest('.task-card').remove(); saveState(); }">Deletar Matéria</button>
+                            </div>
+                        </div>
+                        <ul class="task-list" id="${listId}"></ul>
+                    `;
+                    subjectContainer.appendChild(newCard);
+
+                    const list = newCard.querySelector('.task-list');
+                    if (list) {
+                        tasksList.forEach(task => {
+                            list.appendChild(createNewTaskElement(listId, task.text, task.date, task.completed));
+                        });
+                    }
+                }
+            }
+
+            // Preenche as seções de Laboratório, Estudos e Pessoal
+            simpleLists.forEach(listId => {
+                const list = document.getElementById(listId);
+                if (list && data[listId]) {
+                    list.innerHTML = '';
+                    data[listId].forEach(task => {
+                        list.appendChild(createNewTaskElement(listId, task.text, task.date, task.completed));
+                    });
+                }
+            });
+            
+            highlightUpcomingDeadlines();
+            
+            document.querySelectorAll('textarea').forEach(textarea => {
+                textarea.style.height = 'auto';
+                textarea.style.height = textarea.scrollHeight + 'px';
+            });
+            updateHistoryButtons();
+        }
+
+        function undo() {
+            if (undoStack.length > 1) {
+                const currentState = undoStack.pop();
+                redoStack.push(currentState);
+                const previousState = undoStack[undoStack.length - 1];
+                loadState(previousState);
+                localStorage.setItem('agendaHistory', JSON.stringify(undoStack));
+                localStorage.setItem('redoHistory', JSON.stringify(redoStack));
+            }
+        }
+        
+        function redo() {
+            if (redoStack.length > 0) {
+                const nextState = redoStack.pop();
+                undoStack.push(nextState);
+                loadState(nextState);
+                localStorage.setItem('agendaHistory', JSON.stringify(undoStack));
+                localStorage.setItem('redoHistory', JSON.stringify(redoStack));
+            }
+        }
+        
+        function updateHistoryButtons() {
+            document.getElementById('undo-btn').disabled = undoStack.length <= 1;
+            document.getElementById('redo-btn').disabled = redoStack.length === 0;
+            const saveBtn = document.getElementById('save-btn');
+            if (saveBtn) {
+                 saveBtn.onclick = () => {
+                    const currentState = getAgendaState();
+                    localStorage.setItem('finalSavedAgenda', currentState); // Salva em uma chave separada
+                    localStorage.removeItem('agendaHistory');
+                    localStorage.removeItem('redoHistory');
+                    undoStack = [currentState];
+                    redoStack = [];
+                    updateHistoryButtons();
+                    alert('Agenda salva com sucesso!');
+                };
+            }
+        }
+
+        function highlightUpcomingDeadlines() {
+            const today = new Date();
+            const deadlineThreshold = {
+                'lab-list': 2,
+                'estudos-list': 2,
+                'diversos-list': 2,
+                'pessoal-list': 2,
+                'teoria-controle-list': 14,
+                'organizacao-industrial-list': 14,
+                'elementos-maquinas-list': 14,
+                'sistemas-fluidomecanicos-list': 14,
+                'economia-engenharia-list': 14
+            };
+            const subjectAlertThreshold = 2;
+            const monthMap = { 'jan': 0, 'fev': 1, 'mar': 2, 'abr': 3, 'mai': 4, 'jun': 5, 'jul': 6, 'ago': 7, 'set': 8, 'out': 9, 'nov': 10, 'dez': 11 };
+
+            document.querySelectorAll('.task-item').forEach(item => {
+                item.classList.remove('upcoming-deadline');
+            });
+            document.querySelectorAll('.subsection-header').forEach(header => {
+                header.classList.remove('subject-alert');
+            });
+
+            document.querySelectorAll('.task-item').forEach(item => {
+                const dateInput = item.querySelector('.date-input');
+                const dateString = dateInput?.value;
+
+                if (dateString && dateString.includes('/')) {
+                    const parentList = item.closest('.task-list');
+                    if (!parentList) return;
+
+                    const listId = parentList.id;
+                    const threshold = deadlineThreshold[listId] || 14;
+
+                    const dateMatch = dateString.match(/(\d{1,2})\s*\/\s*(\d{1,2}|[a-zA-Z]{3})(?:\s*\/\s*(\d{2,4}))?/);
+                    if (!dateMatch) return;
+                    
+                    const [day, month, year] = [dateMatch[1], dateMatch[2], dateMatch[3]];
+
+                    const monthIndex = isNaN(parseInt(month)) ? monthMap[month.toLowerCase()] : parseInt(month) - 1;
+
+                    let fullYear = today.getFullYear();
+                    if (year) {
+                        const parsedYear = parseInt(year);
+                        fullYear = parsedYear > 100 ? parsedYear : 2000 + parsedYear;
+                    }
+                    
+                    const deadlineDate = new Date(fullYear, monthIndex, parseInt(day));
+                    const timeDifference = deadlineDate.getTime() - today.getTime();
+                    const dayDifference = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
+
+                    if (dayDifference >= 0 && dayDifference <= threshold) {
+                        item.classList.add('upcoming-deadline');
+                    }
+                }
+            });
+            
+            document.querySelectorAll('.task-card').forEach(card => {
+                const header = card.querySelector('.subsection-header');
+                const hasUpcomingSubjectAlert = Array.from(card.querySelectorAll('.task-item')).some(task => {
+                    const dateInput = task.querySelector('.date-input');
+                    const dateString = dateInput?.value;
+                    if (dateString && dateString.includes('/')) {
+                        const dateMatch = dateString.match(/(\d{1,2})\s*\/\s*(\d{1,2}|[a-zA-Z]{3})(?:\s*\/\s*(\d{2,4}))?/);
+                        if (!dateMatch) return false;
+                        
+                        const [day, month, year] = [dateMatch[1], dateMatch[2], dateMatch[3]];
+                        const monthIndex = isNaN(parseInt(month)) ? monthMap[month.toLowerCase()] : parseInt(month) - 1;
+                        let fullYear = today.getFullYear();
+                        if (year) {
+                            const parsedYear = parseInt(year);
+                            fullYear = parsedYear > 100 ? parsedYear : 2000 + parsedYear;
+                        }
+                        const deadlineDate = new Date(fullYear, monthIndex, parseInt(day));
+                        const timeDifference = deadlineDate.getTime() - today.getTime();
+                        const dayDifference = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
+                        return dayDifference >= 0 && dayDifference <= subjectAlertThreshold;
+                    }
+                    return false;
+                });
+                
+                if (hasUpcomingSubjectAlert) {
+                   header.classList.add('subject-alert');
+                } else {
+                   header.classList.remove('subject-alert');
+                }
+            });
+        }
+
+        function initializeAgenda() {
+            const savedHistory = localStorage.getItem('agendaHistory');
+            const finalSavedData = localStorage.getItem('finalSavedAgenda');
+            
+            if (finalSavedData) {
+                const data = JSON.parse(finalSavedData);
+                undoStack = [finalSavedData];
+                localStorage.setItem('agendaHistory', JSON.stringify(undoStack));
+                loadState(finalSavedData);
+            } else if (savedHistory) {
+                undoStack = JSON.parse(savedHistory);
+                const lastState = undoStack[undoStack.length - 1];
+                loadState(lastState);
+            } else {
+                // Carrega os dados iniciais, com os títulos de matéria corretos
+                const subjectContainer = document.getElementById('provas-trabalhos-section');
+                const initialTasksArray = Object.keys(initialTasks);
+                initialTasksArray.forEach(listId => {
+                    const list = document.getElementById(listId);
+                    if (initialTasks[listId]) {
+                        if (listId.includes('-list') && !['lab-list', 'estudos-list', 'diversos-list', 'pessoal-list'].includes(listId)) {
+                           const subjectTitle = initialTasks[listId].subjectTitle;
+                           const tasksList = initialTasks[listId].tasks;
+
+                           const card = document.getElementById(listId.replace('-list', '-card'));
+                           const h3 = card.querySelector('h3');
+                           h3.textContent = subjectTitle;
+                           
+                           tasksList.forEach(task => {
+                               list.appendChild(createNewTaskElement(listId, task.text, task.date, task.completed));
+                           });
+                        } else {
+                           initialTasks[listId].forEach(task => {
+                               list.appendChild(createNewTaskElement(listId, task.text, task.date, task.completed));
+                           });
+                        }
+                    }
+                });
+                saveState();
+            }
+
+            document.getElementById('undo-btn').onclick = undo;
+            document.getElementById('redo-btn').onclick = redo;
+            document.getElementById('save-btn').onclick = () => {
+                const currentState = getAgendaState();
+                localStorage.setItem('finalSavedAgenda', currentState); // Salva em uma chave separada
+                localStorage.removeItem('agendaHistory');
+                localStorage.removeItem('redoHistory');
+                undoStack = [currentState];
+                redoStack = [];
+                updateHistoryButtons();
+                alert('Agenda salva com sucesso!');
+            };
+        }
+
+        document.addEventListener('DOMContentLoaded', initializeAgenda);
+    </script>
+</body>
+</html>
